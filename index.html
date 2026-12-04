@@ -334,7 +334,7 @@ section{padding-block:128px 0}
 .hero-info .v{color:rgba(38,38,38,.82);font-size:1em;margin-top:6px}
 .bleed{background:#D8D5CF}
 .mid{margin:128px 20px 0;aspect-ratio:1067/1600}.mid .ph{inset:0}.mid .cap{display:none}
-.ending{margin:128px 20px 0}.ending .scrim{display:none}.ending .msg{display:none}
+.ending{margin:128px 20px 0;aspect-ratio:1067/1600}.ending .ph{inset:0}.ending .scrim{display:none}.ending .msg{display:none}
 /* 오시는 길 */
 .lbl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-top:1px solid var(--line);margin-top:36px;padding-top:15px;text-align:left}
 .lbl>b{font:400 1em/16px Montserrat,sans-serif;letter-spacing:3px}
@@ -690,7 +690,7 @@ const CONFIG = {
   address: '서울 마포구 마포대로 8',
   lat: 37.5372038, lng: 126.9443228,
   // 사진 파일 경로. 비워두면 자리표시가 나와요. 예: 'photos/main.jpg'
-  photos: { main: 'photos/w13.jpg', mid1: 'photos/w09.jpg', mid2: 'photos/w03.jpg', ending: 'photos/w20.jpg' },
+  photos: { main: 'photos/w13.jpg', mid1: 'photos/w09.jpg', mid2: 'photos/w03.jpg', ending: 'ending.jpg' },
   gallery: ["photos/w01.jpg","photos/w02.jpg","photos/w03.jpg","photos/w04.jpg","photos/w05.jpg","photos/w06.jpg","photos/w07.jpg","photos/w08.jpg","photos/w09.jpg","photos/w10.jpg","photos/w11.jpg","photos/w12.jpg","photos/w13.jpg","photos/w14.jpg","photos/w15.jpg","photos/w16.jpg","photos/w17.jpg","photos/w18.jpg","photos/w19.jpg","photos/w20.jpg","photos/w21.jpg","photos/w22.jpg","photos/w23.jpg","photos/w24.jpg","photos/w25.jpg","photos/w26.jpg","photos/w27.jpg","photos/w28.jpg"],              // 예: ['photos/g01.jpg', 'photos/g02.jpg', ...]
   galleryPlaceholders: 10,
   photoZoom: true,         // 사진을 눌러 크게 보기 (false: 확대 창 없음)
