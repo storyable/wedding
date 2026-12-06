@@ -37,7 +37,8 @@
 html.large{--fs:1.18rem}
 *{box-sizing:border-box}
 html{background:var(--outside)}
-body{margin:0;background:var(--outside);color:var(--ink);font-family:var(--body);font-size:var(--fs);line-height:1.8;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--outside);color:var(--ink);font-family:var(--body);font-size:var(--fs);line-height:1.8;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
+p,h3,summary,.who{text-wrap:pretty}
 .book{max-width:480px;margin:0 auto;background:var(--paper);padding-bottom:110px;box-shadow:0 0 60px rgba(36,41,44,.08)}
 .inner{padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
 section{padding-block:88px 0;text-align:center}
@@ -91,7 +92,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* greeting */
 .poem{font-family:var(--display);font-weight:300;line-height:2.15;white-space:pre-line;font-size:min(1em,3.7vw)}
-html.large .poem{font-size:1em}
+html.large .poem{font-size:min(1em,4.6vw);text-wrap:balance}
 .to-line{font-family:var(--latin);font-style:italic;color:var(--blossom);margin:-20px 0 22px}
 .family{margin-top:48px;display:grid;gap:12px}
 .family div{display:flex;justify-content:center;align-items:baseline;gap:8px;flex-wrap:wrap}
@@ -155,6 +156,7 @@ html.large .poem{font-size:1em}
 #livemap{height:320px;display:none}
 .mapwrap.live #livemap{display:block}.mapwrap.live .sketch{display:none}
 .map-actions{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-top:10px}
+.cal-alt{margin-top:12px;font-size:.8em;color:var(--muted)}.cal-alt a{color:inherit;text-underline-offset:3px}
 .map-actions .btn{border-radius:8px;font-size:.86em}
 .route-box{margin-top:12px;background:var(--tint);border-radius:10px;padding:14px 16px;text-align:left;display:grid;gap:10px}
 .modes{display:flex;gap:6px}
@@ -311,6 +313,9 @@ section{padding-block:128px 0}
 .sec-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .sec-sub{font:700 1em/1.4 var(--body);color:#000;letter-spacing:0;margin:0 0 46px}
 .btn,.btn.solid{background:rgba(255,255,255,.26);border:1px solid rgba(38,38,38,.17);color:#4B4946;border-radius:999px;min-height:38px;padding:7px 24px;font:400 1em var(--body)}
+.btn{white-space:nowrap}
+.map-actions{flex-wrap:wrap}
+html.large .acct-actions{grid-auto-flow:row}
 .btn.wide{width:auto;min-width:128px;border-radius:999px;justify-self:center}
 .poem{font-size:min(1em,3.85vw);font-weight:400;line-height:1.85;color:rgba(38,38,38,.86)}
 .family{margin-top:40px;gap:6px}.family .name{font-size:1em;font-weight:700}.family .rel{color:var(--ink);font-size:1em;font-weight:400;margin-left:1px}
@@ -490,9 +495,9 @@ footer.end{position:relative;padding:150px 20px 34px;color:var(--ink)}
     <div class="count" id="count"></div>
     <p class="dday" id="ddayText"></p>
     <div class="row" style="margin-top:24px">
-      <a class="btn" id="gcal" target="_blank" rel="noopener">구글 캘린더에 추가</a>
-      <a class="btn" id="icsBtn" href="wedding.ics">휴대폰 캘린더에 추가</a>
+      <a class="btn" id="calBtn" href="wedding.ics">캘린더에 일정 추가</a>
     </div>
+    <p class="cal-alt" id="calAlt" hidden>삼성 캘린더 등 다른 앱을 쓰시면 <a id="icsAlt" href="wedding.ics">일정 파일 받기</a></p>
   </section>
 
   <section id="gallery" class="inner rv">
@@ -637,7 +642,7 @@ footer.end{position:relative;padding:150px 20px 34px;color:var(--ink)}
 <div class="sheet-bg" id="rsvpSheet" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rsvpTitle">
     <h3 id="rsvpTitle">참석 의사 전달</h3>
-    <p class="lead">2027년 3월 20일 토요일 오후 12시 · 호텔 나루</p>
+    <p class="lead">2027년 3월 20일 토요일 오후 12시<br>호텔 나루 서울 엠갤러리</p>
     <form class="panel" id="rsvpForm" novalidate>
       <div class="seg" role="radiogroup" aria-label="어느 쪽 하객인가요">
         <input type="radio" name="side" id="sideG" value="신랑측" checked><label for="sideG">신랑측</label>
@@ -851,12 +856,26 @@ function tick() {
 }
 tick(); setInterval(tick, 1000);
 
-// 캘린더 추가
+// 캘린더 추가 — 버튼 하나가 휴대폰에 맞게 움직여요
+//  아이폰: wedding.ics 를 사파리로 열면 '캘린더에 추가' 화면이 떠요
+//  갤럭시 등: 구글 캘린더 일정 추가 화면 (삼성 캘린더용 일정 파일 링크도 아래에)
+//  카카오톡 안에서 열었으면: 카톡 브라우저는 일정 추가를 못 하니 휴대폰 기본 브라우저로 넘겨요
 const title = '장준규 ♥ 임효정 결혼식';
-$('#gcal').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(title)
+const gcalUrl = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(title)
   + '&dates=20270320T030000Z/20270320T050000Z&location=' + encodeURIComponent(CONFIG.venue + ', ' + CONFIG.address) + '&details=' + encodeURIComponent(pageUrl());
-// 아이폰: 서버에 올린 wedding.ics 를 열면 '캘린더에 추가' 화면이 떠요. 안드로이드: 구글 캘린더로 바로.
-if (/android/i.test(navigator.userAgent)) { $('#icsBtn').href = $('#gcal').href; $('#icsBtn').target = '_blank'; }
+const ua = navigator.userAgent;
+const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const inKakao = /KAKAOTALK/i.test(ua);
+const icsUrl = new URL('wedding.ics', location.href).href;
+const outside = u => inKakao ? 'kakaotalk://web/openExternal?url=' + encodeURIComponent(u) : u;
+if (isIOS) {
+  $('#calBtn').href = outside(icsUrl);
+} else {
+  $('#calBtn').href = outside(gcalUrl);
+  if (!inKakao) { $('#calBtn').target = '_blank'; $('#calBtn').rel = 'noopener'; }
+  $('#icsAlt').href = outside(icsUrl);
+  $('#calAlt').hidden = false;
+}
 
 // 사진 (자리표시: 강물빛 그라데이션)
 const washes = [['#9DB2B9', '#DCE3E1'], ['#C9A9A4', '#EEE5E1'], ['#8FA597', '#DAE1DA'], ['#B3BEC3', '#EDF0EE'], ['#BFA59C', '#ECE3DF'], ['#7F9AA6', '#CCD8DA']];
